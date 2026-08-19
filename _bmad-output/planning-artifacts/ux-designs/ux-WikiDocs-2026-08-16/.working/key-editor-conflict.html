@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Key screen — Editor &amp; conflict</title>
+<style>
+/* GOVERNED BY: DESIGN.md Colors (Deep Ink) · Typography
+   EXPERIENCE.md Component Patterns (editor toolbar), State Patterns (save blocked / conflict),
+   Interaction Primitives (detect-and-warn on save), Key Flows UJ-3 (Maya).
+   Conflict resolution is SIDE-BY-SIDE MANUAL RECONCILE — no destructive keep-mine/keep-theirs. */
+:root{
+  --ground:#FBFAF7; --surface:#FFFEFC; --ink:#1C1720; --soft:#6E6472; --faint:#8B8278;
+  --rule:#E6E1DA; --rule-soft:#F0ECE5; --accent:#510087; --fill:#F3F0EA; --strong:#C9C2B8;
+  --alert:#8A5F0B; --alert-bg:#FBF6EA;
+}
+*{box-sizing:border-box}
+body{margin:0;background:#DEDAD3;font-family:'Manrope',ui-sans-serif,system-ui,-apple-system,sans-serif;
+  color:var(--ink);padding:26px;font-size:15px;line-height:1.6}
+.cap{max-width:1180px;margin:0 auto 10px;font-size:.8rem;color:#5d564f;font-family:ui-monospace,Menlo,monospace}
+.frame{max-width:1180px;margin:0 auto 28px;background:var(--ground);border:1px solid #C6C0B7;
+  border-radius:7px;overflow:hidden;box-shadow:0 2px 14px rgba(0,0,0,.09)}
+.chromebar{background:#EDE9E2;padding:7px 12px;display:flex;gap:6px;align-items:center;border-bottom:1px solid #D9D3CA}
+.dot{width:9px;height:9px;border-radius:50%;background:#C9C2B8}
+.url{flex:1;background:#FBFAF7;border:1px solid #D9D3CA;border-radius:4px;font-size:.66rem;padding:3px 8px;color:#8B8278;font-family:ui-monospace,Menlo,monospace}
+header.top{display:flex;align-items:center;gap:18px;padding:13px 26px;background:var(--surface);border-bottom:1px solid var(--rule)}
+.logo{font-weight:800;font-size:1.12rem;letter-spacing:-.03em;color:var(--accent)}
+.logo small{display:block;font-size:.5rem;letter-spacing:.14em;color:var(--faint);font-weight:600;text-transform:uppercase}
+.search{flex:1;background:var(--fill);border:1px solid var(--rule);border-radius:5px;padding:8px 12px;color:var(--faint);font-size:.83rem}
+.acct{display:flex;align-items:center;gap:8px;font-size:.83rem}
+.av{width:26px;height:26px;border-radius:50%;background:#DCD5CC}
+
+main{padding:20px 26px 30px}
+.tabs{display:flex;gap:20px;border-bottom:1px solid var(--rule);margin-bottom:16px;font-size:.84rem}
+.tabs a{text-decoration:none;color:var(--soft);padding-bottom:8px;position:relative}
+.tabs a.on{color:var(--ink);font-weight:700}
+.tabs a.on:after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:2px;background:var(--accent)}
+h1.title{margin:0 0 12px;font-size:1.7rem;letter-spacing:-.03em;font-weight:800}
+
+.toolbar{display:flex;gap:3px;align-items:center;border:1px solid var(--rule);border-bottom:0;
+  background:var(--fill);border-radius:5px 5px 0 0;padding:6px 8px;flex-wrap:wrap}
+.tb{font-size:.76rem;color:var(--soft);padding:4px 9px;border-radius:4px;background:transparent}
+.tb.act{background:var(--surface);border:1px solid var(--rule);color:var(--ink);font-weight:700}
+.tbsep{width:1px;height:16px;background:var(--strong);margin:0 5px}
+.canvas{border:1px solid var(--rule);background:var(--surface);border-radius:0 0 5px 5px;padding:20px 22px;min-height:250px}
+.canvas h2{font-size:1.15rem;margin:0 0 7px;letter-spacing:-.02em}
+.canvas p{margin:0 0 12px;font-size:.92rem;color:#332C39;max-width:66ch}
+.caret{display:inline-block;width:1.5px;height:1em;background:var(--accent);vertical-align:-2px}
+.savebar{display:flex;justify-content:space-between;align-items:center;margin-top:14px;gap:12px;flex-wrap:wrap}
+.btn{font-size:.82rem;padding:8px 16px;border-radius:5px;border:1px solid var(--accent);
+  background:var(--accent);color:#fff;font-weight:600}
+.btn.ghost{background:transparent;color:var(--soft);border-color:var(--strong);font-weight:500}
+.autos{font-size:.74rem;color:var(--faint);font-family:ui-monospace,Menlo,monospace}
+
+/* conflict */
+.alert{border:1px solid #E4D3A8;border-left:3px solid var(--alert);background:var(--alert-bg);
+  border-radius:0 5px 5px 0;padding:14px 17px;margin-bottom:18px}
+.alert b{display:block;font-size:.98rem;margin-bottom:3px}
+.alert p{margin:0;font-size:.86rem;color:#5E4B22;max-width:78ch}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media(max-width:900px){.cols{grid-template-columns:1fr}}
+.col{border:1px solid var(--rule);border-radius:5px;background:var(--surface);overflow:hidden}
+.colhead{padding:9px 14px;border-bottom:1px solid var(--rule);background:var(--fill);
+  display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.colhead strong{font-size:.83rem}
+.colhead span{font-size:.7rem;color:var(--faint);font-family:ui-monospace,Menlo,monospace}
+.colbody{padding:15px 16px;font-size:.87rem;color:#332C39}
+.colbody p{margin:0 0 10px}
+.ins{background:#EFEAF6;border-bottom:1px solid #CBB6E2;padding:0 2px}
+.del{background:#F3F0EA;text-decoration:line-through;color:var(--faint);padding:0 2px}
+.copybtn{font-size:.72rem;border:1px solid var(--strong);border-radius:4px;padding:3px 9px;color:var(--accent);background:transparent}
+.foot{margin-top:16px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.hint{font-size:.76rem;color:var(--faint);max-width:60ch}
+</style></head><body>
+
+<div class="cap">key-editor-conflict.html — 01 · Editor at rest (Maya adding a section to Brake Fluid)</div>
+<div class="frame">
+  <div class="chromebar"><i class="dot"></i><i class="dot"></i><i class="dot"></i><div class="url">wikidocs.tigerracing.org/brake-fluid/edit</div></div>
+  <header class="top">
+    <div class="logo">WikiDocs<small>TigerRacing Encyclopedia</small></div>
+    <div class="search">Search WikiDocs</div>
+    <div class="acct"><i class="av"></i>Maya Okonkwo</div>
+  </header>
+  <main>
+    <nav class="tabs"><a href="#">Article</a><a class="on" href="#">Edit</a><a href="#">History</a><a href="#">Flag</a><a href="#">Suggest</a></nav>
+    <h1 class="title">Brake Fluid</h1>
+    <div class="toolbar">
+      <span class="tb act">Paragraph</span><i class="tbsep"></i>
+      <span class="tb"><b>B</b></span><span class="tb"><i>I</i></span><i class="tbsep"></i>
+      <span class="tb">H2</span><span class="tb">H3</span><i class="tbsep"></i>
+      <span class="tb">List</span><span class="tb">Table</span><i class="tbsep"></i>
+      <span class="tb">Link</span><span class="tb">Image</span><span class="tb">PDF</span>
+    </div>
+    <div class="canvas">
+      <h2>What we run</h2>
+      <p>The 2025 car ran Motul RBF 660. The balance bar and master cylinder sizing assume that fluid's
+         boiling point; if you substitute, re-check pedal travel before tech inspection.</p>
+      <h2>Failure mode we hit in 2023</h2>
+      <p>Pedal went long on the second endurance stint. We had topped up with fresh fluid the morning of,
+         but never fully bled the rear circuit — trapped air expanded once the calipers came up to
+         temperature.<span class="caret"></span></p>
+    </div>
+    <div class="savebar">
+      <span class="autos">Opened 14:02 · draft kept locally</span>
+      <div style="display:flex;gap:9px"><span class="btn ghost">Discard</span><span class="btn">Save changes</span></div>
+    </div>
+  </main>
+</div>
+
+<div class="cap">02 · Save blocked — the article changed while the editor was open (the stale-tab case). Side-by-side manual reconcile.</div>
+<div class="frame">
+  <div class="chromebar"><i class="dot"></i><i class="dot"></i><i class="dot"></i><div class="url">wikidocs.tigerracing.org/brake-fluid/edit</div></div>
+  <header class="top">
+    <div class="logo">WikiDocs<small>TigerRacing Encyclopedia</small></div>
+    <div class="search">Search WikiDocs</div>
+    <div class="acct"><i class="av"></i>Maya Okonkwo</div>
+  </header>
+  <main>
+    <nav class="tabs"><a href="#">Article</a><a class="on" href="#">Edit</a><a href="#">History</a><a href="#">Flag</a><a href="#">Suggest</a></nav>
+
+    <div class="alert">
+      <b>This article changed while you were editing it.</b>
+      <p>D. Alvarez saved a new version at 15:47, after you opened the editor at 14:02. Nothing has been
+         saved or lost. Bring across whatever you need from their version, then save.</p>
+    </div>
+
+    <div class="cols">
+      <div class="col">
+        <div class="colhead"><strong>Their version — now live</strong><span>D. Alvarez · 15:47</span></div>
+        <div class="colbody">
+          <p><b>What we run</b></p>
+          <p>The 2025 car ran Motul RBF 660. <span class="ins">For 2026 we moved to RBF 700 after the
+             spring brake test — see Brake Test Log.</span> The balance bar and master cylinder sizing
+             assume that fluid's boiling point.</p>
+          <div style="margin-top:12px"><span class="copybtn">Copy this paragraph across →</span></div>
+        </div>
+      </div>
+      <div class="col">
+        <div class="colhead"><strong>Your version — unsaved</strong><span>opened 14:02</span></div>
+        <div class="colbody">
+          <p><b>What we run</b></p>
+          <p>The 2025 car ran Motul RBF 660. <span class="del">The balance bar and master cylinder sizing
+             assume that fluid's boiling point;</span> if you substitute, re-check pedal travel before
+             tech inspection.</p>
+          <p><b>Failure mode we hit in 2023</b></p>
+          <p><span class="ins">Pedal went long on the second endurance stint — trapped air in the rear
+             circuit expanded once the calipers came up to temperature.</span></p>
+        </div>
+      </div>
+    </div>
+
+    <div class="foot">
+      <span class="btn">Save merged version</span>
+      <span class="btn ghost">Keep editing</span>
+      <span class="hint">Your work stays in this editor until you save. Closing this tab is the only way to lose it.</span>
+    </div>
+  </main>
+</div>
+
+</body></html>

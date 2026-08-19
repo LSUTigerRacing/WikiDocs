@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Key screen — Search results</title>
+<style>
+/* GOVERNED BY: DESIGN.md Colors (Deep Ink) · Typography · Components (permission-badge, tag-chip)
+   EXPERIENCE.md State Patterns (search no-results), Interaction Primitives (permission-filtered
+   results must not reveal what was filtered), Key Flows UJ-2 (Diego).
+   Result counts are deliberately absolute — never "12 results (3 hidden)". */
+:root{
+  --ground:#FBFAF7; --surface:#FFFEFC; --ink:#1C1720; --soft:#6E6472; --faint:#8B8278;
+  --rule:#E6E1DA; --rule-soft:#F0ECE5; --accent:#510087; --fill:#F3F0EA; --strong:#C9C2B8;
+}
+*{box-sizing:border-box}
+body{margin:0;background:#DEDAD3;font-family:'Manrope',ui-sans-serif,system-ui,-apple-system,sans-serif;
+  color:var(--ink);padding:26px;font-size:15px;line-height:1.6}
+.cap{max-width:1180px;margin:0 auto 10px;font-size:.8rem;color:#5d564f;font-family:ui-monospace,Menlo,monospace}
+.frame{max-width:1180px;margin:0 auto 28px;background:var(--ground);border:1px solid #C6C0B7;
+  border-radius:7px;overflow:hidden;box-shadow:0 2px 14px rgba(0,0,0,.09)}
+.chromebar{background:#EDE9E2;padding:7px 12px;display:flex;gap:6px;align-items:center;border-bottom:1px solid #D9D3CA}
+.dot{width:9px;height:9px;border-radius:50%;background:#C9C2B8}
+.url{flex:1;background:#FBFAF7;border:1px solid #D9D3CA;border-radius:4px;font-size:.66rem;padding:3px 8px;color:#8B8278;font-family:ui-monospace,Menlo,monospace}
+header.top{display:flex;align-items:center;gap:18px;padding:13px 26px;background:var(--surface);border-bottom:1px solid var(--rule)}
+.logo{font-weight:800;font-size:1.12rem;letter-spacing:-.03em;color:var(--accent)}
+.logo small{display:block;font-size:.5rem;letter-spacing:.14em;color:var(--faint);font-weight:600;text-transform:uppercase}
+.search{flex:1;background:var(--surface);border:1px solid var(--accent);border-radius:5px;padding:8px 12px;font-size:.83rem;color:var(--ink)}
+.acct{display:flex;align-items:center;gap:8px;font-size:.83rem}
+.av{width:26px;height:26px;border-radius:50%;background:#DCD5CC}
+
+.body{padding:22px 26px 34px;display:grid;grid-template-columns:minmax(0,1fr) 200px;gap:30px}
+.count{font-family:ui-monospace,Menlo,monospace;font-size:.74rem;color:var(--faint);
+  padding-bottom:12px;border-bottom:1px solid var(--rule);margin-bottom:4px}
+.res{padding:16px 0;border-bottom:1px solid var(--rule-soft)}
+.res .rowtop{display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin-bottom:4px}
+.res h3{margin:0;font-size:1.08rem;letter-spacing:-.02em}
+.res h3 a{color:var(--accent);text-decoration:none}
+.res .why{font-family:ui-monospace,Menlo,monospace;font-size:.6rem;text-transform:uppercase;
+  letter-spacing:.1em;color:var(--faint);border:1px solid var(--rule);border-radius:3px;padding:2px 6px}
+.res p{margin:0 0 7px;font-size:.88rem;color:#332C39;max-width:74ch}
+mark{background:#EFEAF6;color:var(--ink);padding:0 2px;border-radius:2px}
+.res .foot{display:flex;gap:7px;align-items:center;flex-wrap:wrap}
+.tag{font-size:.72rem;padding:2px 9px;border-radius:99px;border:1px solid var(--strong);color:var(--accent);text-decoration:none}
+.when{font-family:ui-monospace,Menlo,monospace;font-size:.7rem;color:var(--faint);margin-left:4px}
+.perm{font-family:ui-monospace,Menlo,monospace;font-size:.6rem;text-transform:uppercase;letter-spacing:.14em;
+  font-weight:700;padding:2px 7px;border-radius:3px;color:var(--soft);border:1px solid var(--strong);background:transparent}
+.perm.trusted{border-width:2px;color:var(--ink)}
+.sec{font-family:ui-monospace,Menlo,monospace;font-size:.7rem;color:var(--faint)}
+aside .panel{border:1px solid var(--rule);border-radius:6px;background:var(--surface);padding:13px 15px;margin-bottom:14px}
+aside h4{margin:0 0 9px;font-size:.72rem;text-transform:uppercase;letter-spacing:.12em;color:var(--faint);font-family:ui-monospace,Menlo,monospace}
+.radio{display:flex;align-items:center;gap:8px;font-size:.8rem;color:var(--soft);padding:3px 0}
+.rc{width:12px;height:12px;border:1px solid var(--strong);border-radius:50%;display:inline-block}
+.rc.on{border:4px solid var(--accent)}
+.note{font-size:.72rem;color:var(--faint);line-height:1.5}
+
+/* empty state */
+.empty{padding:38px 0 10px;max-width:64ch}
+.empty h2{margin:0 0 7px;font-size:1.24rem;letter-spacing:-.02em}
+.empty p{margin:0 0 18px;color:var(--soft);font-size:.9rem}
+.tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.tile{border:1px solid var(--rule);background:var(--surface);border-radius:6px;padding:11px 13px}
+.tile h3{margin:0 0 2px;font-size:.9rem}
+.tile span{font-family:ui-monospace,Menlo,monospace;font-size:.64rem;color:var(--accent)}
+</style></head><body>
+
+<div class="cap">key-search-results.html — 01 · Results for "brake fluid" (Diego, UJ-2). Exact title match ranks first.</div>
+<div class="frame">
+  <div class="chromebar"><i class="dot"></i><i class="dot"></i><i class="dot"></i><div class="url">wikidocs.tigerracing.org/search?q=brake+fluid</div></div>
+  <header class="top">
+    <div class="logo">WikiDocs<small>TigerRacing Encyclopedia</small></div>
+    <div class="search">brake fluid</div>
+    <div class="acct"><i class="av"></i>Diego Ramos</div>
+  </header>
+  <div class="body">
+    <div>
+      <div class="count">7 articles</div>
+
+      <div class="res">
+        <div class="rowtop">
+          <h3><a href="#">Brake Fluid</a></h3>
+          <span class="perm">everyone</span>
+          <span class="why">title match</span>
+        </div>
+        <p><mark>Brake fluid</mark> is a hydraulic fluid used to transfer force into pressure and amplify
+           braking force… <span class="sec">§ What we run —</span> the 2025 car ran Motul RBF 660.</p>
+        <div class="foot">
+          <a class="tag" href="#">brakes</a><a class="tag" href="#">fluids</a><a class="tag" href="#">consumables</a>
+          <span class="when">edited 14 Feb 2026</span>
+        </div>
+      </div>
+
+      <div class="res">
+        <div class="rowtop">
+          <h3><a href="#">Tech Inspection — Brakes Checklist</a></h3>
+          <span class="perm">everyone</span>
+          <span class="why">body match</span>
+        </div>
+        <p>… inspectors will ask which <mark>brake fluid</mark> is in the system and when it was last
+           bled. Have the spec sheet on hand.</p>
+        <div class="foot">
+          <a class="tag" href="#">brakes</a><a class="tag" href="#">competition</a>
+          <span class="when">edited 2 Apr 2026</span>
+        </div>
+      </div>
+
+      <div class="res">
+        <div class="rowtop">
+          <h3><a href="#">Brake Lines</a></h3>
+          <span class="perm">everyone</span>
+          <span class="why">tag match</span>
+        </div>
+        <p>Hard lines, flexible lines, and the fittings between them. Routing rules and why the
+           rear circuit is the one that traps air.</p>
+        <div class="foot">
+          <a class="tag" href="#">brakes</a><a class="tag" href="#">fluids</a>
+          <span class="when">edited 9 Nov 2025</span>
+        </div>
+      </div>
+
+      <div class="res">
+        <div class="rowtop">
+          <h3><a href="#">Brake Test Log — 2026</a></h3>
+          <span class="perm trusted">🔒 trusted</span>
+          <span class="why">body match</span>
+        </div>
+        <p>Spring test results comparing RBF 660 and RBF 700 <mark>brake fluid</mark> under repeated
+           heavy stops.</p>
+        <div class="foot">
+          <a class="tag" href="#">brakes</a><a class="tag" href="#">testing</a>
+          <span class="when">edited 21 Mar 2026</span>
+        </div>
+      </div>
+    </div>
+
+    <aside>
+      <div class="panel">
+        <h4>Appearance</h4>
+        <div class="radio"><i class="rc"></i>Small</div>
+        <div class="radio"><i class="rc on"></i><span style="color:var(--ink)">Medium</span></div>
+        <div class="radio"><i class="rc"></i>Large</div>
+      </div>
+      <div class="panel">
+        <h4>Permission</h4>
+        <p class="note">You are seeing every article you have access to.</p>
+      </div>
+    </aside>
+  </div>
+</div>
+
+<div class="cap">02 · No results — falls back to browsing the territory rather than dead-ending</div>
+<div class="frame">
+  <div class="chromebar"><i class="dot"></i><i class="dot"></i><i class="dot"></i><div class="url">wikidocs.tigerracing.org/search?q=caliper+piston+seal+kit</div></div>
+  <header class="top">
+    <div class="logo">WikiDocs<small>TigerRacing Encyclopedia</small></div>
+    <div class="search">caliper piston seal kit</div>
+    <div class="acct"><i class="av"></i>Diego Ramos</div>
+  </header>
+  <div class="body">
+    <div>
+      <div class="count">0 articles</div>
+      <div class="empty">
+        <h2>Nothing matches “caliper piston seal kit”.</h2>
+        <p>Nobody has written this up yet — or it is filed under different words. Browse the subsystem
+           it belongs to, or start the article yourself.</p>
+        <div class="tiles">
+          <div class="tile"><h3>Brakes</h3><span>14 articles</span></div>
+          <div class="tile"><h3>Suspension</h3><span>19 articles</span></div>
+          <div class="tile"><h3>Chassis</h3><span>17 articles</span></div>
+        </div>
+      </div>
+    </div>
+    <aside>
+      <div class="panel">
+        <h4>Appearance</h4>
+        <div class="radio"><i class="rc"></i>Small</div>
+        <div class="radio"><i class="rc on"></i><span style="color:var(--ink)">Medium</span></div>
+        <div class="radio"><i class="rc"></i>Large</div>
+      </div>
+    </aside>
+  </div>
+</div>
+
+</body></html>

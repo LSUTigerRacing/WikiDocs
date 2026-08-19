@@ -1,0 +1,193 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Key screen — Article</title>
+<style>
+/* GOVERNED BY: DESIGN.md Colors (Deep Ink) · Typography · Components (tab bar, permission badge, tag chip)
+   EXPERIENCE.md Component Patterns (role-variable tab row), State Patterns (View-only), Key Flows UJ-2 (Diego).
+   Permission badge is MONOCHROME by decision — differentiated by border weight, lock glyph, letterspacing. */
+:root{
+  --ground:#FBFAF7; --surface:#FFFEFC; --ink:#1C1720; --soft:#6E6472; --faint:#8B8278;
+  --rule:#E6E1DA; --rule-soft:#F0ECE5; --accent:#510087; --fill:#F3F0EA; --strong:#C9C2B8;
+}
+*{box-sizing:border-box}
+body{margin:0;background:#DEDAD3;font-family:'Manrope',ui-sans-serif,system-ui,-apple-system,sans-serif;
+  color:var(--ink);padding:26px;font-size:15px;line-height:1.6}
+.cap{max-width:1180px;margin:0 auto 10px;font-size:.8rem;color:#5d564f;font-family:ui-monospace,Menlo,monospace}
+.frame{max-width:1180px;margin:0 auto 28px;background:var(--ground);border:1px solid #C6C0B7;
+  border-radius:7px;overflow:hidden;box-shadow:0 2px 14px rgba(0,0,0,.09)}
+.chromebar{background:#EDE9E2;padding:7px 12px;display:flex;gap:6px;align-items:center;border-bottom:1px solid #D9D3CA}
+.dot{width:9px;height:9px;border-radius:50%;background:#C9C2B8}
+.url{flex:1;background:#FBFAF7;border:1px solid #D9D3CA;border-radius:4px;font-size:.66rem;
+  padding:3px 8px;color:#8B8278;font-family:ui-monospace,Menlo,monospace}
+
+header.top{display:flex;align-items:center;gap:18px;padding:13px 26px;background:var(--surface);border-bottom:1px solid var(--rule)}
+.logo{font-weight:800;font-size:1.12rem;letter-spacing:-.03em;color:var(--accent)}
+.logo small{display:block;font-size:.5rem;letter-spacing:.14em;color:var(--faint);font-weight:600;text-transform:uppercase}
+.search{flex:1;background:var(--fill);border:1px solid var(--rule);border-radius:5px;padding:8px 12px;color:var(--faint);font-size:.83rem}
+.acct{display:flex;align-items:center;gap:8px;font-size:.83rem}
+.av{width:26px;height:26px;border-radius:50%;background:#DCD5CC}
+
+.wrap{display:grid;grid-template-columns:216px minmax(0,1fr) 200px;gap:0}
+.rail{padding:22px 18px;border-right:1px solid var(--rule-soft)}
+.rail h4{margin:0 0 8px;font-size:.72rem;text-transform:uppercase;letter-spacing:.12em;color:var(--faint);font-family:ui-monospace,Menlo,monospace}
+.rail ol{list-style:none;margin:0;padding:0;font-size:.84rem;border-top:1px solid var(--rule-soft);padding-top:9px}
+.rail li{padding:3px 0}
+.rail li a{color:var(--accent);text-decoration:none}
+.rail li.sub{padding-left:13px}
+.rail li.sub a{color:var(--soft)}
+
+main{padding:22px 28px 34px;min-width:0}
+.tabs{display:flex;gap:20px;border-bottom:1px solid var(--rule);margin-bottom:16px;font-size:.84rem}
+.tabs a{text-decoration:none;color:var(--soft);padding-bottom:8px;position:relative}
+.tabs a.on{color:var(--ink);font-weight:700}
+.tabs a.on:after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:2px;background:var(--accent)}
+
+h1.title{margin:0 0 7px;font-size:2rem;letter-spacing:-.035em;font-weight:800}
+.badges{display:flex;gap:7px;align-items:center;margin-bottom:9px;flex-wrap:wrap}
+/* monochrome permission badge — form carries the meaning */
+.perm{font-family:ui-monospace,Menlo,monospace;font-size:.6rem;text-transform:uppercase;letter-spacing:.14em;
+  font-weight:700;padding:3px 8px;border-radius:3px;color:var(--soft);border:1px solid var(--strong);background:transparent}
+.perm.trusted{border-width:2px;color:var(--ink);border-style:solid}
+.perm.secret{border-width:2px;border-style:double;color:var(--ink);font-weight:800}
+.tagrow{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:15px}
+.tag{font-size:.74rem;padding:3px 10px;border-radius:99px;border:1px solid var(--strong);
+  color:var(--accent);text-decoration:none;background:transparent}
+.meta{font-size:.74rem;color:var(--faint);font-family:ui-monospace,Menlo,monospace;margin-bottom:18px;
+  padding-bottom:14px;border-bottom:1px solid var(--rule-soft)}
+main p{margin:0 0 13px;font-size:.94rem;color:#332C39;max-width:66ch}
+main h2{font-size:1.24rem;letter-spacing:-.02em;margin:26px 0 8px;padding-bottom:5px;border-bottom:1px solid var(--rule-soft)}
+main h3{font-size:1rem;margin:18px 0 5px}
+.flagline{display:inline-flex;gap:6px;align-items:center;font-size:.7rem;color:var(--faint);
+  border:1px dashed var(--strong);border-radius:4px;padding:2px 8px;margin-left:8px}
+.figure{float:right;width:172px;margin:0 0 14px 20px;border:1px solid var(--rule);background:var(--surface);padding:9px;border-radius:5px}
+.figure .ph{height:196px;background:var(--fill);border:1px solid var(--rule-soft);border-radius:3px}
+.figure figcaption{font-size:.7rem;color:var(--faint);margin-top:6px}
+
+aside.right{padding:22px 18px;border-left:1px solid var(--rule-soft)}
+aside h4{margin:0 0 9px;font-size:.72rem;text-transform:uppercase;letter-spacing:.12em;color:var(--faint);font-family:ui-monospace,Menlo,monospace}
+.radio{display:flex;align-items:center;gap:8px;font-size:.8rem;color:var(--soft);padding:3px 0}
+.rc{width:12px;height:12px;border:1px solid var(--strong);border-radius:50%;display:inline-block}
+.rc.on{border:4px solid var(--accent)}
+.hr{height:1px;background:var(--rule-soft);margin:16px 0}
+.note{font-size:.72rem;color:var(--faint);line-height:1.5}
+</style></head><body>
+
+<div class="cap">key-article.html — 01 · Article as seen by an EDIT-role member (Maya). Five tabs.</div>
+<div class="frame">
+  <div class="chromebar"><i class="dot"></i><i class="dot"></i><i class="dot"></i><div class="url">wikidocs.tigerracing.org/brake-fluid</div></div>
+  <header class="top">
+    <div class="logo">WikiDocs<small>TigerRacing Encyclopedia</small></div>
+    <div class="search">Search WikiDocs</div>
+    <div class="acct"><i class="av"></i>Maya Okonkwo</div>
+  </header>
+
+  <div class="wrap">
+    <div class="rail">
+      <h4>Contents</h4>
+      <ol>
+        <li><a href="#">Standards</a></li>
+        <li class="sub"><a href="#">International</a></li>
+        <li class="sub"><a href="#">SAE</a></li>
+        <li class="sub"><a href="#">United States</a></li>
+        <li><a href="#">Characteristics</a></li>
+        <li class="sub"><a href="#">Viscosity</a></li>
+        <li class="sub"><a href="#">Boiling point</a></li>
+        <li><a href="#">What we run</a></li>
+      </ol>
+    </div>
+
+    <main>
+      <nav class="tabs">
+        <a class="on" href="#">Article</a><a href="#">Edit</a><a href="#">History</a><a href="#">Flag</a><a href="#">Suggest</a>
+      </nav>
+
+      <h1 class="title">Brake Fluid</h1>
+      <div class="badges"><span class="perm">everyone</span></div>
+      <div class="tagrow"><a class="tag" href="#">brakes</a><a class="tag" href="#">fluids</a><a class="tag" href="#">consumables</a></div>
+      <div class="meta">Last edited 14 Feb 2026 by D. Alvarez · 23 revisions</div>
+
+      <figure class="figure"><div class="ph"></div><figcaption>Motul RBF 660 — what we ran in 2025.</figcaption></figure>
+
+      <p>Brake fluid is a hydraulic fluid used to transfer force into pressure and amplify braking force.
+         It works because liquids are not appreciably compressible. Most fluids in use today are
+         glycol-ether based.</p>
+      <p>For our purposes the number that matters is the wet boiling point, not the dry one — by the
+         time you are on your third endurance stint the fluid has absorbed water.</p>
+
+      <h2>Standards</h2>
+      <p>Brake fluids are manufactured to standards set by international, national, or local bodies.</p>
+      <h3>United States</h3>
+      <p>FMVSS Standard No. 116 defines grades DOT 3, DOT 4, DOT 5, and DOT 5.1. DOT 5 is silicone-based
+         and must never be mixed with the others. <span class="flagline">⚑ 1 open flag on this passage</span></p>
+
+      <h2>What we run</h2>
+      <p>The 2025 car ran Motul RBF 660. The balance bar and master cylinder sizing assume that fluid's
+         boiling point; if you substitute, re-check pedal travel before tech inspection.</p>
+    </main>
+
+    <aside class="right">
+      <h4>Appearance</h4>
+      <div class="radio"><i class="rc"></i>Small</div>
+      <div class="radio"><i class="rc on"></i><span style="color:var(--ink)">Medium</span></div>
+      <div class="radio"><i class="rc"></i>Large</div>
+      <div class="hr"></div>
+      <h4>Permission</h4>
+      <p class="note">Anyone on the team can read and edit this article.</p>
+    </aside>
+  </div>
+</div>
+
+<div class="cap">02 · Alternate state — VIEW-only member (Diego). Edit and Suggest are absent, not disabled. Restricted article.</div>
+<div class="frame">
+  <div class="chromebar"><i class="dot"></i><i class="dot"></i><i class="dot"></i><div class="url">wikidocs.tigerracing.org/sponsor-terms-2026</div></div>
+  <header class="top">
+    <div class="logo">WikiDocs<small>TigerRacing Encyclopedia</small></div>
+    <div class="search">Search WikiDocs</div>
+    <div class="acct"><i class="av"></i>Diego Ramos</div>
+  </header>
+  <div class="wrap">
+    <div class="rail">
+      <h4>Contents</h4>
+      <ol>
+        <li><a href="#">Scope</a></li>
+        <li><a href="#">Deliverables</a></li>
+        <li><a href="#">Timeline</a></li>
+      </ol>
+      <p class="note" style="margin-top:14px">Redacted sections do not appear here.</p>
+    </div>
+    <main>
+      <nav class="tabs">
+        <a class="on" href="#">Article</a><a href="#">History</a><a href="#">Flag</a>
+      </nav>
+      <h1 class="title">Sponsor Agreement — 2026 Season</h1>
+      <div class="badges"><span class="perm trusted">🔒 trusted</span></div>
+      <div class="tagrow"><a class="tag" href="#">business</a><a class="tag" href="#">sponsors</a></div>
+      <div class="meta">Last edited 3 Apr 2026 by K. Whitfield · 7 revisions</div>
+      <p>This article records what the team has committed to deliver to season sponsors, and when.
+         Figures and individual contract terms are held at a higher permission level.</p>
+      <h2>Deliverables</h2>
+      <p>Logo placement on the car, two social posts per event, and a presence at the spring showcase.</p>
+      <h2>Timeline</h2>
+      <p>Commitments run from the start of the build season through the final competition of the year.</p>
+    </main>
+    <aside class="right">
+      <h4>Appearance</h4>
+      <div class="radio"><i class="rc"></i>Small</div>
+      <div class="radio"><i class="rc on"></i><span style="color:var(--ink)">Medium</span></div>
+      <div class="radio"><i class="rc"></i>Large</div>
+      <div class="hr"></div>
+      <h4>Permission</h4>
+      <p class="note">You can read this article and flag details, but not edit it.</p>
+    </aside>
+  </div>
+</div>
+
+<div class="cap">03 · Permission badge — the three levels, monochrome. Form does the work: border weight, style, and a lock glyph.</div>
+<div class="frame"><div style="padding:22px 26px;display:flex;gap:14px;align-items:center;background:var(--surface)">
+  <span class="perm">everyone</span>
+  <span class="perm trusted">🔒 trusted</span>
+  <span class="perm secret">🔒 secret</span>
+  <span style="font-size:.78rem;color:var(--faint);margin-left:10px">
+    1px hairline → 2px solid → 2px double. Lock appears only on restricted levels.</span>
+</div></div>
+
+</body></html>

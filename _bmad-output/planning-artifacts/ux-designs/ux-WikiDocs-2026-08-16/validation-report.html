@@ -1,0 +1,567 @@
+<!DOCTYPE html>
+<!--
+  UX Design Validation Report — skeleton template.
+
+  This file is a starter the synthesis pass fills in directly. There is no
+  substitution engine. The LLM:
+    1. Reads {doc_workspace}/review-rubric.md and every review-{slug}.md from
+       additional reviewers.
+    2. Copies this skeleton.
+    3. Replaces the placeholder content (everything between TEMPLATE markers)
+       with the consolidated review, preserving the structure and CSS.
+    4. Writes the result to {doc_workspace}/validation-report.html.
+    5. Writes a markdown twin to {doc_workspace}/validation-report.md.
+
+  Visual rules the LLM must preserve:
+    - The container width, the color tokens, the typography.
+    - One dimension = one collapsible <section class="dimension">.
+    - Verdict pill uses the verdict-* class matching its judgment.
+    - Severity badge uses the badge-sev-* class matching its level.
+    - Each extra reviewer (accessibility, adversarial, etc.) gets its own
+      collapsible section below the rubric dimensions.
+    - The footer always shows the artifact paths and timestamp.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>UX Design Validation: WikiDocs</title>
+<style>
+  :root {
+    --bg: #fafaf9;
+    --surface: #ffffff;
+    --border: #e7e5e4;
+    --text: #1c1917;
+    --muted: #78716c;
+
+    --verdict-strong: #16a34a;
+    --verdict-adequate: #65a30d;
+    --verdict-thin: #d97706;
+    --verdict-broken: #dc2626;
+
+    --sev-low: #64748b;
+    --sev-medium: #ca8a04;
+    --sev-high: #ea580c;
+    --sev-critical: #dc2626;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, system-ui, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.6;
+    font-size: 15px;
+  }
+  .container { max-width: 960px; margin: 0 auto; padding: 32px 24px 64px; }
+
+  header.report-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 24px;
+    padding-bottom: 16px;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 24px;
+  }
+  .title h1 { margin: 0; font-size: 22px; font-weight: 600; letter-spacing: -0.01em; }
+  .title .subtitle { color: var(--muted); font-size: 13px; margin-top: 4px; font-family: ui-monospace, "SF Mono", Menlo, monospace; }
+
+  .synthesis {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-left: 3px solid var(--muted);
+    border-radius: 8px;
+    padding: 18px 22px;
+    margin-bottom: 24px;
+    font-size: 15.5px;
+  }
+  .synthesis p { margin: 0 0 10px; }
+  .synthesis p:last-child { margin-bottom: 0; }
+
+  .dimension-summary {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 10px;
+    margin-bottom: 24px;
+  }
+  .dim-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 12px 14px;
+  }
+  .dim-card .dim-name { font-size: 13px; color: var(--muted); margin-bottom: 6px; }
+  .dim-card .dim-verdict { font-size: 14px; font-weight: 600; }
+
+  section.dimension, section.reviewer-section { margin-bottom: 14px; }
+  section.dimension details, section.reviewer-section details {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    overflow: hidden;
+  }
+  section summary {
+    padding: 14px 20px;
+    cursor: pointer;
+    user-select: none;
+    list-style: none;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  section summary::-webkit-details-marker { display: none; }
+  section summary::before {
+    content: "▸";
+    display: inline-block;
+    color: var(--muted);
+    transition: transform 0.15s ease;
+  }
+  section details[open] summary::before { transform: rotate(90deg); }
+  section summary h2 {
+    display: inline;
+    margin: 0;
+    font-size: 16px;
+    font-weight: 600;
+    letter-spacing: -0.005em;
+    flex: 1;
+  }
+  .verdict-pill {
+    font-size: 11px;
+    padding: 3px 10px;
+    border-radius: 999px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: white;
+  }
+  .verdict-strong { background: var(--verdict-strong); }
+  .verdict-adequate { background: var(--verdict-adequate); }
+  .verdict-thin { background: var(--verdict-thin); }
+  .verdict-broken { background: var(--verdict-broken); }
+
+  .dim-body { padding: 4px 20px 18px; }
+  .dim-judgment { color: var(--text); font-size: 14.5px; }
+  .dim-judgment p { margin: 0 0 10px; }
+
+  .findings-list { padding: 0 20px 4px; }
+  article.finding {
+    padding: 14px 0;
+    border-top: 1px solid var(--border);
+  }
+  article.finding:first-child { border-top: none; }
+  article.finding header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-bottom: 6px;
+  }
+  .badge {
+    font-size: 10.5px;
+    padding: 3px 8px;
+    border-radius: 4px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    line-height: 1.4;
+  }
+  .badge-sev-low { background: rgba(100, 116, 139, 0.12); color: var(--sev-low); }
+  .badge-sev-medium { background: rgba(202, 138, 4, 0.14); color: var(--sev-medium); }
+  .badge-sev-high { background: rgba(234, 88, 12, 0.14); color: var(--sev-high); }
+  .badge-sev-critical { background: rgba(220, 38, 38, 0.14); color: var(--sev-critical); }
+  .finding-title { margin: 0; font-size: 15px; font-weight: 500; flex: 1; min-width: 200px; }
+  .finding-location { font-family: ui-monospace, "SF Mono", Menlo, monospace; font-size: 12.5px; color: var(--muted); }
+  .finding-note, .finding-fix { margin-top: 6px; font-size: 14px; }
+  .finding-fix strong { color: var(--muted); font-weight: 500; }
+
+  .reviewer-source {
+    font-size: 12px;
+    color: var(--muted);
+    font-family: ui-monospace, "SF Mono", Menlo, monospace;
+  }
+
+  .mechanical {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 16px 20px;
+    margin-top: 24px;
+    font-size: 14px;
+  }
+  .mechanical h3 { margin: 0 0 10px; font-size: 14px; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
+  .mechanical ul { margin: 0; padding-left: 20px; }
+  .mechanical li { margin-bottom: 4px; color: var(--text); }
+
+  footer.report-footer {
+    margin-top: 40px;
+    padding-top: 16px;
+    border-top: 1px solid var(--border);
+    font-size: 12px;
+    color: var(--muted);
+    font-family: ui-monospace, "SF Mono", Menlo, monospace;
+  }
+  footer .meta { display: flex; gap: 24px; flex-wrap: wrap; }
+</style>
+</head>
+<body>
+  <div class="container">
+
+    <header class="report-header">
+      <div class="title">
+        <h1>WikiDocs — UX Design Validation Report</h1>
+        <div class="subtitle">_bmad-output/planning-artifacts/ux-designs/ux-WikiDocs-2026-08-16/</div>
+      </div>
+    </header>
+
+    <div class="synthesis">
+      <p>The pair is a usable downstream contract. Every <code>{path.to.token}</code> reference resolves, both files hold canonical section order, the five Key Flows all carry named protagonists and climax beats, and the load-bearing decisions — role-variable tabs, monochrome permission, detect-and-warn on save, and the history list/diff split — are committed rather than left open.</p>
+      <p>One <strong>critical</strong> defect was found and fixed: the metadata colour token failed WCAG AA in both modes, on a product where UJ-4's climax is a reader parsing a timestamp to decide whether an article is still current. The trust mechanism was rendered in the least readable colour in the palette. Beyond that the weaknesses were coverage rather than correctness — several components carried a visual spec with no behavioral twin, the state table was missing the one state where a member can actually lose work, and a triggered section was absent. All resolved in this pass.</p>
+    </div>
+
+    <div class="dimension-summary">
+      <div class="dim-card">
+        <div class="dim-name">Flow coverage</div>
+        <div class="dim-verdict" style="color: var(--verdict-strong)">strong</div>
+      </div>
+      <div class="dim-card">
+        <div class="dim-name">Token completeness</div>
+        <div class="dim-verdict" style="color: var(--verdict-strong)">strong</div>
+      </div>
+      <div class="dim-card">
+        <div class="dim-name">Component coverage</div>
+        <div class="dim-verdict" style="color: var(--verdict-adequate)">adequate</div>
+      </div>
+      <div class="dim-card">
+        <div class="dim-name">State coverage</div>
+        <div class="dim-verdict" style="color: var(--verdict-adequate)">adequate</div>
+      </div>
+      <div class="dim-card">
+        <div class="dim-name">Visual reference coverage</div>
+        <div class="dim-verdict" style="color: var(--verdict-strong)">strong</div>
+      </div>
+      <div class="dim-card">
+        <div class="dim-name">Bloat &amp; overspecification</div>
+        <div class="dim-verdict" style="color: var(--verdict-adequate)">adequate</div>
+      </div>
+      <div class="dim-card">
+        <div class="dim-name">Inheritance discipline</div>
+        <div class="dim-verdict" style="color: var(--verdict-adequate)">adequate</div>
+      </div>
+      <div class="dim-card">
+        <div class="dim-name">Shape fit</div>
+        <div class="dim-verdict" style="color: var(--verdict-strong)">strong</div>
+      </div>
+    </div>
+
+    <section class="dimension">
+      <details>
+        <summary>
+          <h2>Flow coverage</h2>
+          <span class="verdict-pill verdict-strong">strong</span>
+        </summary>
+        <div class="dim-body">
+          <div class="dim-judgment">
+            <p>Extracted UJ-1 through UJ-3 from the PRD sources; all three appear with names verbatim (Sam, Diego, Maya), numbered steps, explicit climax beats, and edge paths. UJ-4 and UJ-5 were added during this run to close the History and Conflict surfaces, which had requirements and no journey landing on them.</p>
+          </div>
+        </div>
+        <div class="findings-list">
+          <article class="finding">
+            <header>
+              <span class="badge badge-sev-medium">medium</span>
+              <h3 class="finding-title">New journeys risk a numbering collision with the PRD</h3>
+              <span class="finding-location">EXPERIENCE.md § Key Flows</span>
+            </header>
+            <div class="finding-note">UJ-4 and UJ-5 do not exist in the PRD. If the PRD's journey list is extended independently, the numbering collides.</div>
+            <div class="finding-fix"><strong>Fix:</strong> Recorded in Open Items; the PRD update pass should adopt these two rather than reuse the numbers. <em>Resolved.</em></div>
+          </article>
+        </div>
+      </details>
+    </section>
+
+    <section class="dimension">
+      <details open>
+        <summary>
+          <h2>Token completeness</h2>
+          <span class="verdict-pill verdict-strong">strong</span>
+        </summary>
+        <div class="dim-body">
+          <div class="dim-judgment">
+            <p>All frontmatter tokens carry values and every prose and component reference resolves. Light/dark pairs exist for each colour that needs one. Contrast was measured rather than assumed.</p>
+          </div>
+        </div>
+        <div class="findings-list">
+          <article class="finding">
+            <header>
+              <span class="badge badge-sev-critical">critical</span>
+              <h3 class="finding-title">Metadata colour failed WCAG AA in both modes</h3>
+              <span class="finding-location">DESIGN.md § Colors — <code>ink-faint</code></span>
+            </header>
+            <div class="finding-note"><code>ink-faint</code> was <code>#8B8278</code> — <strong>3.62:1</strong> on ground, 3.75:1 on surface — and <code>ink-faint-dark</code> was <strong>4.31:1</strong>. Both fail AA for normal text. This token carries timestamps and revision counts, and UJ-4's entire climax is a member reading &ldquo;last edited 14 Feb 2026&rdquo; to judge whether an article is current. The product's trust signal was its least legible text.</div>
+            <div class="finding-fix"><strong>Fix:</strong> Darkened to <code>#786F66</code> (4.72:1) and lightened to <code>#8F8699</code> (5.29:1). <em>Resolved.</em></div>
+          </article>
+          <article class="finding">
+            <header>
+              <span class="badge badge-sev-high">high</span>
+              <h3 class="finding-title">No contrast targets stated for load-bearing pairs</h3>
+              <span class="finding-location">DESIGN.md § Colors</span>
+            </header>
+            <div class="finding-note">The spine asserted &ldquo;meets WCAG AA&rdquo; without numbers, so downstream code had nothing to verify against.</div>
+            <div class="finding-fix"><strong>Fix:</strong> Added a measured contrast table covering eight pairs, including the forbidden raw-accent-on-dark case at <strong>1.49:1</strong>. <em>Resolved.</em></div>
+          </article>
+          <article class="finding">
+            <header>
+              <span class="badge badge-sev-low">low</span>
+              <h3 class="finding-title">Component tokens reference light-mode colours only</h3>
+              <span class="finding-location">DESIGN.md frontmatter § components</span>
+            </header>
+            <div class="finding-note">No statement that dark mode swaps at the token layer rather than per component.</div>
+            <div class="finding-fix"><strong>Fix:</strong> Not applied. The swap mechanism is conventional and the one dangerous case is already forbidden in Do's and Don'ts. Left deliberately.</div>
+          </article>
+        </div>
+      </details>
+    </section>
+
+    <section class="dimension">
+      <details>
+        <summary>
+          <h2>Component coverage</h2>
+          <span class="verdict-pill verdict-adequate">adequate</span>
+        </summary>
+        <div class="dim-body">
+          <div class="dim-judgment">
+            <p>Extracted eleven component names from DESIGN.md frontmatter and cross-checked both spines for a visual spec and a behavioral twin.</p>
+          </div>
+        </div>
+        <div class="findings-list">
+          <article class="finding">
+            <header>
+              <span class="badge badge-sev-high">high</span>
+              <h3 class="finding-title">Two components had tokens but no visual spec</h3>
+              <span class="finding-location">DESIGN.md § Components</span>
+            </header>
+            <div class="finding-note"><code>article-card</code> and <code>tag-tile</code> existed in frontmatter with no prose entry.</div>
+            <div class="finding-fix"><strong>Fix:</strong> Both written, including the rule that no tag tile is ever visually promoted above the others. <em>Resolved.</em></div>
+          </article>
+          <article class="finding">
+            <header>
+              <span class="badge badge-sev-high">high</span>
+              <h3 class="finding-title">Four components had no behavioral spec</h3>
+              <span class="finding-location">EXPERIENCE.md § Component Patterns</span>
+            </header>
+            <div class="finding-note"><code>header</code> search, <code>conflict-alert</code>, buttons, and the notifications panel had visual specs but no behavioral twin — the half a developer needs most.</div>
+            <div class="finding-fix"><strong>Fix:</strong> Four entries added, including the rule that a notification never discloses content the recipient cannot access. <em>Resolved.</em></div>
+          </article>
+          <article class="finding">
+            <header>
+              <span class="badge badge-sev-low">low</span>
+              <h3 class="finding-title"><code>flag-mode</code> has no DESIGN.md counterpart</h3>
+              <span class="finding-location">EXPERIENCE.md § Component Patterns</span>
+            </header>
+            <div class="finding-note">It appears as a behavioral pattern with no visual entry.</div>
+            <div class="finding-fix"><strong>Fix:</strong> Acceptable as-is — it is a mode, not a rendered component.</div>
+          </article>
+        </div>
+      </details>
+    </section>
+
+    <section class="dimension">
+      <details>
+        <summary>
+          <h2>State coverage</h2>
+          <span class="verdict-pill verdict-adequate">adequate</span>
+        </summary>
+        <div class="dim-body">
+          <div class="dim-judgment">
+            <p>Walked every IA surface against the state table and listed the states each should carry.</p>
+          </div>
+        </div>
+        <div class="findings-list">
+          <article class="finding">
+            <header>
+              <span class="badge badge-sev-high">high</span>
+              <h3 class="finding-title">No unsaved-changes state</h3>
+              <span class="finding-location">EXPERIENCE.md § State Patterns</span>
+            </header>
+            <div class="finding-note">The editor's draft is client-side and nothing is written until save — which makes navigating away the single way a member can lose work in v1. It was unspecified.</div>
+            <div class="finding-fix"><strong>Fix:</strong> Added, with navigation interception and confirmation required. <em>Resolved.</em></div>
+          </article>
+          <article class="finding">
+            <header>
+              <span class="badge badge-sev-medium">medium</span>
+              <h3 class="finding-title">No cold-load state</h3>
+              <span class="finding-location">EXPERIENCE.md § State Patterns</span>
+            </header>
+            <div class="finding-note">Article and Search had no loading behavior specified.</div>
+            <div class="finding-fix"><strong>Fix:</strong> Added — structure renders before content, no spinner on the article body. <em>Resolved.</em></div>
+          </article>
+          <article class="finding">
+            <header>
+              <span class="badge badge-sev-medium">medium</span>
+              <h3 class="finding-title">Tag detail empty state carried a leak risk</h3>
+              <span class="finding-location">EXPERIENCE.md § State Patterns</span>
+            </header>
+            <div class="finding-note">A tag whose articles are all inaccessible had no specified rendering, inviting a &ldquo;3 hidden&rdquo; treatment that would violate the 404 existence rule.</div>
+            <div class="finding-fix"><strong>Fix:</strong> Added — renders as a tag with no articles, never a count. <em>Resolved.</em></div>
+          </article>
+          <article class="finding">
+            <header>
+              <span class="badge badge-sev-medium">medium</span>
+              <h3 class="finding-title">Suggested Change had no lifecycle states</h3>
+              <span class="finding-location">EXPERIENCE.md § State Patterns</span>
+            </header>
+            <div class="finding-note">Four distinct states exist in the PRD; none were specified in the spine.</div>
+            <div class="finding-fix"><strong>Fix:</strong> All four added: submitted, awaiting review, approved, rejected. <em>Resolved.</em></div>
+          </article>
+          <article class="finding">
+            <header>
+              <span class="badge badge-sev-low">low</span>
+              <h3 class="finding-title">Notifications empty state missing</h3>
+              <span class="finding-location">EXPERIENCE.md § State Patterns</span>
+            </header>
+            <div class="finding-note">No specified rendering when nothing needs attention.</div>
+            <div class="finding-fix"><strong>Fix:</strong> Added. <em>Resolved.</em></div>
+          </article>
+        </div>
+      </details>
+    </section>
+
+    <section class="dimension">
+      <details>
+        <summary>
+          <h2>Visual reference coverage</h2>
+          <span class="verdict-pill verdict-strong">strong</span>
+        </summary>
+        <div class="dim-body">
+          <div class="dim-judgment">
+            <p>Four mocks across nine states in <code>mockups/</code>, the IA diagram in <code>wireframes/</code>, two original team drafts in <code>imports/</code>. Spines-win-on-conflict is stated once in each file.</p>
+          </div>
+        </div>
+        <div class="findings-list">
+          <article class="finding">
+            <header>
+              <span class="badge badge-sev-medium">medium</span>
+              <h3 class="finding-title">Both imports were orphans</h3>
+              <span class="finding-location">DESIGN.md § reference line</span>
+            </header>
+            <div class="finding-note">The two Figma frames were captured but linked from neither spine, so a reader would not know the source drafts existed.</div>
+            <div class="finding-fix"><strong>Fix:</strong> Linked from DESIGN.md as historical reference. <em>Resolved.</em></div>
+          </article>
+          <article class="finding">
+            <header>
+              <span class="badge badge-sev-medium">medium</span>
+              <h3 class="finding-title">Search mock unlinked</h3>
+              <span class="finding-location">DESIGN.md, EXPERIENCE.md § UJ-2</span>
+            </header>
+            <div class="finding-note"><code>key-search-results.html</code> was rendered after the spines were written.</div>
+            <div class="finding-fix"><strong>Fix:</strong> Linked from the DESIGN.md reference line and from UJ-2's screen chain. <em>Resolved.</em></div>
+          </article>
+        </div>
+      </details>
+    </section>
+
+    <section class="dimension">
+      <details>
+        <summary>
+          <h2>Bloat &amp; overspecification</h2>
+          <span class="verdict-pill verdict-adequate">adequate</span>
+        </summary>
+        <div class="dim-body">
+          <div class="dim-judgment">
+            <p>DESIGN.md prose carries editorial voice, which the spec permits. EXPERIENCE.md prose stays rule-shaped rather than narrative.</p>
+          </div>
+        </div>
+        <div class="findings-list">
+          <article class="finding">
+            <header>
+              <span class="badge badge-sev-medium">medium</span>
+              <h3 class="finding-title">Component tokens use raw pixel values</h3>
+              <span class="finding-location">DESIGN.md frontmatter § components</span>
+            </header>
+            <div class="finding-note"><code>padding: '13px 26px'</code> and <code>gap: '20px'</code> sit outside the defined spacing scale.</div>
+            <div class="finding-fix"><strong>Fix:</strong> Not applied. These are one-off component dimensions rather than layout rhythm; forcing them onto the scale would either distort the scale or misstate the values. Flagged so it reads as considered, not overlooked.</div>
+          </article>
+          <article class="finding">
+            <header>
+              <span class="badge badge-sev-low">low</span>
+              <h3 class="finding-title">Mobile-deferral rationale restated from the PRD</h3>
+              <span class="finding-location">EXPERIENCE.md § Foundation</span>
+            </header>
+            <div class="finding-note">The reasoning already exists upstream.</div>
+            <div class="finding-fix"><strong>Fix:</strong> Kept — the rationale is what stops someone &ldquo;fixing&rdquo; the deferral without understanding the trade.</div>
+          </article>
+        </div>
+      </details>
+    </section>
+
+    <section class="dimension">
+      <details>
+        <summary>
+          <h2>Inheritance discipline</h2>
+          <span class="verdict-pill verdict-adequate">adequate</span>
+        </summary>
+        <div class="dim-body">
+          <div class="dim-judgment">
+            <p><code>sources</code> frontmatter resolves from both files, glossary terms are used verbatim, and UJ-1 through UJ-3 names match the PRD exactly.</p>
+          </div>
+        </div>
+        <div class="findings-list">
+          <article class="finding">
+            <header>
+              <span class="badge badge-sev-medium">medium</span>
+              <h3 class="finding-title">Component naming drifts across three forms</h3>
+              <span class="finding-location">both spines</span>
+            </header>
+            <div class="finding-note"><code>toc-rail</code> (frontmatter) / &ldquo;Table-of-contents rail&rdquo; (DESIGN body) / &ldquo;Table of contents&rdquo; (EXPERIENCE). Same pattern for <code>conflict-alert</code>.</div>
+            <div class="finding-fix"><strong>Fix:</strong> Not applied — the kebab-case token is the machine identifier and the headings are human labels. Noted so a downstream extractor keys on frontmatter names rather than headings.</div>
+          </article>
+        </div>
+      </details>
+    </section>
+
+    <section class="dimension">
+      <details>
+        <summary>
+          <h2>Shape fit</h2>
+          <span class="verdict-pill verdict-strong">strong</span>
+        </summary>
+        <div class="dim-body">
+          <div class="dim-judgment">
+            <p>DESIGN.md holds canonical order throughout. EXPERIENCE.md carries all eight required defaults, plus Responsive &amp; Platform where triggered, plus one invented section.</p>
+          </div>
+        </div>
+        <div class="findings-list">
+          <article class="finding">
+            <header>
+              <span class="badge badge-sev-medium">medium</span>
+              <h3 class="finding-title">Inspiration &amp; Anti-patterns was triggered but absent</h3>
+              <span class="finding-location">EXPERIENCE.md</span>
+            </header>
+            <div class="finding-note">The memlog shows an explicit reference product (Wikipedia) and five explicit rejects — the Wikipedia tagline, saturated panel fills, colour-coded permission, the single-article landing preview, and dead controls.</div>
+            <div class="finding-fix"><strong>Fix:</strong> Section added with a departure table and the five rejects recorded. <em>Resolved.</em></div>
+          </article>
+        </div>
+      </details>
+    </section>
+
+    <div class="mechanical">
+      <h3>Mechanical notes</h3>
+      <ul>
+        <li>Frontmatter complete in both files, including the reciprocal <code>design</code> / <code>experience</code> cross-links.</li>
+        <li>All relative paths verified against the workspace tree.</li>
+        <li>No broken <code>{path.to.token}</code> references.</li>
+        <li>Excalidraw IA file validated: 120 elements, all indices two characters, no duplicate ids or indices.</li>
+        <li><code>status: final</code> on both spines; <code>updated: 2026-08-17</code>.</li>
+        <li>Grant-administration surfaces intentionally absent — assignment moved to the external auth service during this run.</li>
+      </ul>
+    </div>
+
+    <footer class="report-footer">
+      <div class="meta">
+        <span>Rubric: review-rubric.md</span>
+        <span>Lenses run: rubric walker</span>
+        <span>Generated: 2026-08-17</span>
+      </div>
+    </footer>
+  </div>
+</body>
+</html>
