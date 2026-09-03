@@ -32,7 +32,7 @@ Supplied by the user during PRD finalization. These are design-system facts, not
 
 - **Primary color:** true purple `#510087`. Paired with an orange accent in the existing logo mark ("WikiDocs — TigerRacing Encyclopedia").
 - **Typeface:** Manrope. Sans-serif throughout — an explicit personal preference, not an accessibility finding.
-- **Typeface switching:** wanted, scoped to **v1.5**. v1 ships Manrope as the single reading face; FR-34's text-size preference is the mechanism this will extend.
+- **Typeface switching:** wanted, scoped to **v2.5**. v1 ships Manrope as the single reading face; FR-34's text-size preference is the mechanism this will extend.
 - **Reference layout:** Figma frame `1:18` — Wikipedia-style article page with a left Contents rail, header search, account menu, and an Appearance panel.
 
 ## Development sequencing (→ `bmad-architecture` / `bmad-create-epics-and-stories`)
@@ -71,7 +71,7 @@ The staleness/credibility problem — a 2019 spec read as current by a newcomer 
 | Applicability / car-year tagging | **Rejected v1** — deferred, may revisit |
 | Author-expertise display (role + era) | **Rejected v1** — deferred, may revisit |
 
-**Adopted instead:** trust-by-default (content is authored by fellow engineers, so readers may assume correctness) with correction *by exception* via detail-level flagging. Legacy-document staleness is routed to the v2 GPT wrapper rather than solved in the core product.
+**Adopted instead:** trust-by-default (content is authored by fellow engineers, so readers may assume correctness) with correction *by exception* via detail-level flagging. Legacy-document staleness is routed to the v3 GPT wrapper rather than solved in the core product.
 
 ### Orientation approaches
 
@@ -84,7 +84,7 @@ Concerns raised in the original statement about wiki-style documentation failing
 - **Article writing quality.** Badly written docs are the main failure mode; rewriting them costs engineer time better spent on the car, and a newcomer cannot tell "I'm not ready for this" from "this is badly written." Proposed mitigations: a house guide on writing documentation (e.g. prompts like *"list the top 5 things that matter at tech inspection for ___"*), and documentation-writing workshops if quality proves genuinely poor.
 - These are **process** interventions, not product requirements — they belong to rollout, though the writing-guide prompt idea may warrant a product hook (template scaffolding on article creation).
 
-## Deferred to v2
+## Deferred to v3
 
 - **GPT wrapper for legacy ingestion.** Reads existing documentation out of the three incumbent stores (Google, Microsoft, Kenesto) and inserts it into WikiDocs. Explicitly a v1 non-goal. Note the tension for whoever builds it: imported content is machine-processed and was *not* authored by a fellow engineer in-product, which is the premise v1's trust-by-default posture rests on. The wrapper is where historical-accuracy triage happens.
 

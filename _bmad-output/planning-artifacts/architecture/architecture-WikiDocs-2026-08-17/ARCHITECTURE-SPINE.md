@@ -347,7 +347,7 @@ wikidocs/
 - **App Runner / container migration.** The exit if Lambda cold starts prove intolerable; changes no module structure.
 - **NestJS 12.** The release PR merged to `master` on 2026-08-14; npm still publishes `12.0.0-alpha.5`. It carries a CommonJS→ESM migration plus Vitest and Rspack swaps. Bind 11.x and re-evaluate once 12 is stable.
 - **Section-level *editing* permissions.** v1 redaction is read filtering (AD-14) and writes are carry-forward (AD-15), so a below-level member can neither read nor destroy a restricted Section. Whether they may ever *edit* one is not decided.
-- **Mobile delivery.** A PRD v2 item; no responsive decisions belong here yet.
+- **Mobile delivery.** A PRD v3 item; no responsive decisions belong here yet.
 - **Article lifecycle** (delete, archive, merge). A PRD non-goal; AD-6's append-only rule is written so lifecycle can arrive as new states rather than deletion.
 - **Multi-region, HA, read replicas.** Single-region single-AZ is correct at 40 members.
 - **CI enforcement of AD-7, AD-14 and AD-25.** AD-4 has a contract test; the three hardest structural rules are currently enforced by review alone. A custom lint rule (repository signatures, predicate composition, no whole-document writes) is the obvious next hardening step.

@@ -340,7 +340,7 @@ A Member can adjust text size for their own reading.
 - It affects only that Member's rendering and never Article content or any other Member's view.
 
 **Out of Scope:**
-- **Typeface selection — deferred to v1.5.** v1 sets Manrope as the single reading face. Letting Members choose among a curated set of typefaces is wanted but not MVP; the preference mechanism built here is what it will extend.
+- **Typeface selection — deferred to v2.5.** v1 sets Manrope as the single reading face. Letting Members choose among a curated set of typefaces is wanted but not MVP; the preference mechanism built here is what it will extend.
 
 ### 4.5 Revision History
 
@@ -539,14 +539,14 @@ A Member can see notifications addressed to them within WikiDocs.
 - **Auth service (hard dependency).** Supplies stable Member identity, team/subteam affiliation, and the Member's three Grants. WikiDocs owns neither authentication nor authorization *assignment* — it consumes Grants and enforces them. The affiliation field is load-bearing: FR-27 does not function without it, and FR-28 exists because it can be absent.
 - **Grant legibility is a requirement *on* the auth service.** Retired FR-12 moved there, and it moves with its constraint attached: a non-technical officer must be able to answer "what can this person see?" from one screen, in plain language rather than a three-by-four grid. This PRD cannot enforce it, but it records it, because it was the founding worry behind the product and relocating a screen does not resolve it.
 - **Audit of Grant changes** now belongs to the auth service. WikiDocs retains audit for the events it owns: reclassification, approvals, rollbacks, and Flag resolutions.
-- **Incumbent file stores.** Documentation currently lives in Google, Microsoft, and Kenesto. v1 does not read from, write to, or migrate them; content arrives by hand. The v2 GPT wrapper is the migration path.
+- **Incumbent file stores.** Documentation currently lives in Google, Microsoft, and Kenesto. v1 does not read from, write to, or migrate them; content arrives by hand. The v3 GPT wrapper is the migration path.
 
 ## 7. Non-Goals
 
 - **Not a real-time collaborative editor.** No Google-Docs-style live co-editing.
 - **Not a public wiki.** No unauthenticated access, in any form, to any surface.
 - **Not an authentication system.** Accounts and login belong to the auth service.
-- **Not a legacy-document importer in v1.** The GPT wrapper that reads old documentation and inserts it is v2.
+- **Not a legacy-document importer in v1.** The GPT wrapper that reads old documentation and inserts it is v3.
 - **Not a mobile application.** Desktop-first in v1; no native app at any point currently planned.
 - **Not a general-purpose ACL system.** Levels are fixed at three and ordered. Per-subteam lateral scoping ("Powertrain content isn't Brakes' business") is a different feature and is not in v1.
 - **Not an administration console.** Role and Permission Level assignment, Admin management, and the Super Admin concept all live in the auth service. WikiDocs has no surface for changing anyone's access.
@@ -577,12 +577,12 @@ A Member can see notifications addressed to them within WikiDocs.
 
 ### 8.2 Out of Scope for MVP
 
-- **GPT wrapper for legacy ingestion** — v2. Also where historical-accuracy triage happens.
-- **Mobile / responsive** — v2. See §9.
-- **Editor dashboard** — v2. Flags and Suggested Changes are workable without a consolidated queue at MVP scale.
-- **Article linking verifier** — v2. `[NOTE FOR PM]` This one is emotionally load-bearing in the original statement; the concern that Brakes silently fails to link to Calipers is real. Worth revisiting if the timeline permits.
-- **Reader typeface selection** — v1.5. Text sizing ships in v1 (FR-34); choosing among a curated set of faces extends it later.
-- **Lookup refinement beyond keyword search** — v2.
+- **GPT wrapper for legacy ingestion** — v3. Also where historical-accuracy triage happens.
+- **Mobile / responsive** — v3. See §9.
+- **Editor dashboard** — v3. Flags and Suggested Changes are workable without a consolidated queue at MVP scale.
+- **Article linking verifier** — v3. `[NOTE FOR PM]` This one is emotionally load-bearing in the original statement; the concern that Brakes silently fails to link to Calipers is real. Worth revisiting if the timeline permits.
+- **Reader typeface selection** — v2.5. Text sizing ships in v1 (FR-34); choosing among a curated set of faces extends it later.
+- **Lookup refinement beyond keyword search** — v3.
 - **Video and CAD/3D media** — no current plan.
 - **Custom permission levels** — no current plan; revisit only if a concrete need appears.
 - **Article lifecycle** (delete, archive, supersede, merge) — deliberate v1 cut; see §9 for the risk it carries.
@@ -593,8 +593,8 @@ A Member can see notifications addressed to them within WikiDocs.
 
 - **Mobile deferred.** UJ-2 — a spec lookup mid-task — is plausibly the highest-frequency journey in the product, and it naturally happens on a phone at the car. v1 forces a walk to a laptop, which is friction sitting directly on top of SM-2. If adoption stalls, this is the first thing to re-examine.
 - **Redaction bypass via history.** Section redaction is read-only while Revision history is article-level, so a Member reading diffs sees redacted content. The bound is deliberate and now explicit: **diffs require `Edit`** (FR-19), even though the Revision list is open at `View`. Extending history to readers without that split would have made every redacted Section retrievable in two clicks by anyone who could open the page — worse than not having the feature, because it would still look like protection. It remains a genuine gap for Edit-level Members. Tracked as §10.2.
-- **Trust-by-default may age badly.** The product deliberately ships no staleness signal. The failure mode this accepts is a Member reading a spec written for a car that no longer exists and treating it as current — with more confidence than before, because it now comes from the official system. Routing this to the v2 wrapper covers imported legacy content but not content that goes stale inside WikiDocs after launch. Relatedly, **author-expertise verification — named as part of the incumbent pain in §1 — is not solved in v1** beyond Revision attribution (FR-18), which shows *who* wrote something but says nothing about their standing.
-- **Articles accumulate with no way to retire them.** With no delete, archive, supersede, or merge (§7), obsolete Articles and duplicate coverage of the same component build up over time with no remedy. This is structurally the same failure that produced the current file mess, relocated inside a better system. Bounded for now by small corpus size and the fact that editing in place is usually the right answer — but it becomes real as the wiki ages, and it is the most likely v2 addition.
+- **Trust-by-default may age badly.** The product deliberately ships no staleness signal. The failure mode this accepts is a Member reading a spec written for a car that no longer exists and treating it as current — with more confidence than before, because it now comes from the official system. Routing this to the v3 wrapper covers imported legacy content but not content that goes stale inside WikiDocs after launch. Relatedly, **author-expertise verification — named as part of the incumbent pain in §1 — is not solved in v1** beyond Revision attribution (FR-18), which shows *who* wrote something but says nothing about their standing.
+- **Articles accumulate with no way to retire them.** With no delete, archive, supersede, or merge (§7), obsolete Articles and duplicate coverage of the same component build up over time with no remedy. This is structurally the same failure that produced the current file mess, relocated inside a better system. Bounded for now by small corpus size and the fact that editing in place is usually the right answer — but it becomes real as the wiki ages, and it is the most likely v3 addition.
 
 ## 10. Open Questions
 

@@ -1,6 +1,7 @@
 ---
 id: SPEC-WikiDocs
 companions:
+  - v1-scope.md
   - glossary.md
   - permission-model.md
   - requirements.md
@@ -16,6 +17,8 @@ sources:
 ---
 
 > **Canonical contract.** This SPEC and the files in `companions:` are the complete, preservation-validated contract for what to build, test, and validate. Source documents listed in frontmatter are for traceability — consult them only if you need narrative rationale or prose color this contract intentionally omits.
+
+> **Release split (2026-08-22).** This document is the **v2** contract. Delivery was split: **v1** is a single-user wiki with no accounts and no permissions, scoped in [`v1-scope.md`](v1-scope.md); **v2** is this document in full. Nothing here is cancelled. Where this document says "v1" it means the permissioned release, now v2 — see `v1-scope.md` for the reading rule and the five structural seams v1 must build so the v2 retrofit stays cheap.
 
 # WikiDocs
 
@@ -134,10 +137,10 @@ Grain is the feature, not the requirement. Each capability names the FRs it cove
 - **Not a real-time collaborative editor.** No live co-editing and no automatic merging of divergent edits; the Member resolves, the system does not guess.
 - **Not a general-purpose ACL system.** Three fixed ordered levels. Per-subteam lateral scoping ("Powertrain content isn't Brakes' business") is a different feature.
 - **No Article lifecycle in v1.** No delete, archive, supersede, or merge, and therefore no resolution path for duplicate coverage.
-- **Not a legacy-document importer in v1.** The GPT wrapper that reads the three incumbent stores is v2, and is also where historical-accuracy triage happens.
+- **Not a legacy-document importer in v1.** The GPT wrapper that reads the three incumbent stores is v3, and is also where historical-accuracy triage happens.
 - **Not a mobile application.** Desktop-first in v1; no native app currently planned.
 - **Not a documentation quality enforcer.** Writing guides and workshops are process interventions the organization runs, not product features.
-- **Deferred, not rejected:** editor dashboard, article linking verifier, lookup refinement beyond keyword search, semantic search (v2); reader typeface selection (v1.5); video and CAD/3D media (no current plan).
+- **Deferred, not rejected:** editor dashboard, article linking verifier, lookup refinement beyond keyword search, semantic search (v3); reader typeface selection (v2.5); video and CAD/3D media (no current plan).
 
 ## Success signal
 

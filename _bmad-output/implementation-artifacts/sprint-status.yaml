@@ -1,0 +1,102 @@
+# STATUS DEFINITIONS:
+# ==================
+# Epic Status:
+#   - backlog: Epic not yet started
+#   - in-progress: Epic actively being worked on
+#   - done: All stories in epic completed
+
+# Story Status:
+#   - backlog: Story only exists in epic file
+#   - ready-for-dev: Story file created, ready for development
+#   - in-progress: Developer actively working on implementation
+#   - review: Implementation complete, ready for review
+#   - done: Story completed
+
+# Retrospective Status:
+#   - optional: Can be completed but not required
+#   - done: Retrospective has been completed
+
+# Action Item Status:
+#   - open: Committed during a retrospective, not yet addressed
+#   - in-progress: Actively being worked on
+#   - done: Completed
+
+# WORKFLOW NOTES:
+# ===============
+# - Epic transitions to 'in-progress' automatically when its first story starts (via build's sprint sync)
+# - Stories can be worked in parallel if team capacity allows
+# - Developer typically creates the next story after the previous one is 'done' to incorporate learnings
+# - Dev moves story to 'review', then runs code-review (fresh context, different LLM recommended)
+# - Retrospective appends its action items to action_items; the status view surfaces open ones
+generated: 08-31-2026 23:26
+last_updated: 08-31-2026 23:26
+project: WikiDocs
+project_key: NOKEY
+tracking_system: file-system
+story_location: _bmad-output/implementation-artifacts
+development_status:
+  epic-1: backlog
+  1-1-project-scaffold-and-design-tokens: backlog
+  1-2-create-an-article-with-a-title: backlog
+  1-3-write-section-content-with-every-save-appending-a-revision: backlog
+  1-4-read-an-article-in-the-three-column-shell: backlog
+  1-5-navigate-a-long-article-by-its-table-of-contents: backlog
+  1-6-set-my-reading-text-size: backlog
+  1-7-index-section-content-for-search: backlog
+  epic-1-retrospective: optional
+
+  epic-2: backlog
+  2-1-write-an-article-in-a-rich-text-editor: backlog
+  2-2-be-warned-instead-of-overwriting-a-stale-copy: backlog
+  2-3-not-lose-unsaved-work-by-navigating-away: backlog
+  2-4-link-one-article-to-another: backlog
+  2-5-embed-images-and-attach-pdfs: backlog
+  2-6-tag-an-article-by-topic: backlog
+  epic-2-retrospective: optional
+
+  epic-3: backlog
+  3-1-see-an-article-s-revision-history: backlog
+  3-2-compare-two-revisions: backlog
+  3-3-roll-an-article-back-to-a-prior-revision: backlog
+  epic-3-retrospective: optional
+
+  epic-4: backlog
+  4-1-search-for-an-article-by-keyword: backlog
+  4-2-search-from-anywhere-and-refine-without-retyping: backlog
+  4-3-browse-articles-by-tag: backlog
+  4-4-jump-to-a-random-article: backlog
+  4-5-land-on-a-home-surface-that-shows-what-exists: backlog
+  epic-4-retrospective: optional
+action_items:
+  - id: diff-visual-language
+    status: open
+    source: readiness-gate 08-31-2026
+    blocks: 3-2-compare-two-revisions
+    note: >-
+      Story 3.2 requires additions, removals and moves to be distinguishable, but
+      nothing specifies what a diff looks like. The palette forbids the obvious
+      answer: alert amber is reserved exclusively for save conflicts, and DESIGN.md
+      states the accent is never used to indicate state or severity, so red/green is
+      out. Decide a neutral treatment (background weight, gutter mark, glyph — the
+      same approach permission level uses) and record it in DESIGN.md, or licence an
+      explicit exception to the colour rule. Resolve before Epic 3 starts.
+  - id: history-and-tag-browse-have-no-mock
+    status: open
+    source: readiness-gate 08-31-2026
+    blocks: epic-3, 4-3-browse-articles-by-tag
+    note: >-
+      EXPERIENCE.md Open Item 5 records that History, Tag index and Tag detail have
+      no mockups and are built from the Component Pattern and State Pattern tables
+      alone. Composable rather than blocked, but thinner guidance than Epics 1 and 2
+      receive. EXPERIENCE.md names History as the first candidate if a mock is wanted.
+      Consider a bmad-ux pass before Epic 3.
+  - id: v1-deployment-posture
+    status: open
+    source: v1-scope.md
+    blocks: none
+    note: >-
+      Single-user v1 has no authentication, and "not a public wiki" is a hard
+      non-goal, so v1 must not be deployed to a public URL as-is. Working assumption
+      is local-only, never confirmed. Interacts with Story 2.5's public uploads
+      folder, which sits outside the application and would bypass a shared-password
+      gate. Decide before anything ships; blocks no story.

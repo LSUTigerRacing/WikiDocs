@@ -17,7 +17,7 @@ Visual identity is governed by [`DESIGN.md`](./DESIGN.md); this document referen
 
 ## Foundation
 
-**Form factor.** Desktop web, v1. Mobile is deferred to v2 — a decision recorded as an accepted risk in the PRD, because the highest-frequency journey (UJ-2, a spec lookup mid-task) naturally happens on a phone at the car and v1 forces a walk to a laptop.
+**Form factor.** Desktop web, v1. Mobile is deferred to v3 — a decision recorded as an accepted risk in the PRD, because the highest-frequency journey (UJ-2, a spec lookup mid-task) naturally happens on a phone at the car and v1 forces a walk to a laptop.
 
 **UI system.** None inherited. WikiDocs is built from primitives against `DESIGN.md` rather than on shadcn, MUI, or an internal system.
 

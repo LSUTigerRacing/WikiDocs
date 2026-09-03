@@ -104,7 +104,7 @@ Where this catalog departs from the PRD it says so under **Corrected**, and the 
 **FR-34 — Reader display preferences.** A Member can adjust text size for their own reading.
 - Persists across sessions for that Member.
 - Affects only that Member's rendering, never Article content or another Member's view.
-- *Out of scope:* typeface selection — deferred to v1.5. v1 sets Manrope as the single reading face.
+- *Out of scope:* typeface selection — deferred to v2.5. v1 sets Manrope as the single reading face.
 
 ## Revision history
 
@@ -207,4 +207,4 @@ Where this catalog departs from the PRD it says so under **Corrected**, and the 
 
 - **Auth service (hard dependency, not yet built).** Supplies stable Member identity, team/subteam affiliation, and the Member's three Grants. The affiliation field is load-bearing: FR-27 does not function without it, and FR-28 exists because it can be absent.
 - **Grant legibility is a requirement *on* the auth service.** Retired FR-12 moved there with its constraint attached: a non-technical officer must be able to answer "what can this person see?" from one screen, in plain language rather than a three-by-four grid.
-- **Incumbent file stores.** Documentation currently lives in Google, Microsoft, and Kenesto. v1 does not read from, write to, or migrate them; content arrives by hand. The v2 GPT wrapper is the migration path.
+- **Incumbent file stores.** Documentation currently lives in Google, Microsoft, and Kenesto. v1 does not read from, write to, or migrate them; content arrives by hand. The v3 GPT wrapper is the migration path.

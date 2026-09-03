@@ -313,4 +313,4 @@ The Main Page grid unit — one per top-level system Tag. `{typography.subheadin
 
 **Don't** reintroduce filled colour panels for content regions. The lavender and yellow blocks in the original Figma frames were placeholders, and they are not part of this system.
 
-**Don't** add a second typeface. Reader typeface *selection* is a scoped v1.5 feature and will extend the existing size preference — it is not licence to introduce a display face now.
+**Don't** add a second typeface. Reader typeface *selection* is a scoped v2.5 feature and will extend the existing size preference — it is not licence to introduce a display face now.

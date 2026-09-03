@@ -17,7 +17,7 @@ The staleness problem — a 2019 spec read as current by a newcomer — was work
 | Applicability / car-year tagging | **Rejected** — deferred, may revisit |
 | Author-expertise display (role + era) | **Rejected** — deferred, may revisit |
 
-**Adopted instead:** trust-by-default with correction *by exception* via Flagging. Legacy-document staleness routes to the v2 GPT wrapper rather than being solved in the core product. Note the tension the wrapper inherits: imported content is machine-processed and was *not* authored by a fellow engineer in-product, which is the premise trust-by-default rests on.
+**Adopted instead:** trust-by-default with correction *by exception* via Flagging. Legacy-document staleness routes to the v3 GPT wrapper rather than being solved in the core product. Note the tension the wrapper inherits: imported content is machine-processed and was *not* authored by a fellow engineer in-product, which is the premise trust-by-default rests on.
 
 ## Orientation
 
