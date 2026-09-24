@@ -1,0 +1,3 @@
+- source_spec: `docs/spec-1-1-project-scaffold-and-design-tokens.md`
+  summary: Implement the design token layer, the global base stylesheet, and the persistent header component.
+  evidence: Split from Story 1.1 at planning because the combined spec reached ~2900 tokens against a 1600 limit. The token layer is the most-depended-on artifact in the project — every component across all four epics reads it — and warrants an implementation pass not shared with Docker and Nest bootstrapping. It also verifies by eye rather than by CLI, unlike the backend half. Ordering is forced: this consumes the scaffold, the scaffold does not need it.

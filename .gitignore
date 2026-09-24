@@ -101,7 +101,3 @@ Desktop.ini
 .claude/settings.local.json
 .claude/local/
 .claude/memory/
-
-# BMad: local user config overrides and rendered skill output
-_bmad/**/config.user.toml
-_bmad/render/
