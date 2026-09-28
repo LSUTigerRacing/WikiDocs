@@ -14,12 +14,12 @@ build/
 out/
 *.tsbuildinfo
 
-# Vite (apps/client)
+# Vite (frontend)
 .vite/
 vite.config.*.timestamp-*
 
-# NestJS (apps/api)
-apps/api/dist/
+# NestJS (backend)
+backend/dist/
 
 # AWS CDK
 cdk.out/
@@ -71,7 +71,7 @@ pgdata/
 *.db
 
 # Drizzle: keep schema + versioned migrations, drop local scratch output
-drizzle/meta/_journal.json.bak
+**/migrations/meta/_journal.json.bak
 .drizzle/
 
 # ---- Editors & OS ----

@@ -324,10 +324,10 @@ Browser ┄┄┄┄> S3 media        (presigned URL only)
 | **Frontend** | React | 19.x |
 | | Vite | 8.x |
 | | TipTap (or equivalent WYSIWYG) | current |
-| **Backend** | NestJS | 11.2.x — **not 12**, still alpha |
+| **Backend** | NestJS | 11.2.x — **not 12** yet. 12 was alpha when this was planned and carries a CommonJS→ESM migration; it has since gone stable, so moving is an open decision |
 | | Node.js | 24.x (`nodejs24.x` on Lambda; enters Maintenance 2026-10-20) |
 | | Drizzle ORM | 0.45.x — **not 1.0**, release-candidate |
-| | esbuild | 0.28.x |
+| | esbuild | 0.28.x — **v2 only**, for bundling the compiled output onto Lambda. Never the build tool: it emits no decorator metadata, which breaks Nest's dependency injection |
 | **Data** | PostgreSQL | 17.x on RDS `db.t4g.micro` — **not 18**, unavailable on burstable classes |
 | | Postgres full-text search | — |
 | | S3 | media, private |
@@ -338,29 +338,28 @@ Browser ┄┄┄┄> S3 media        (presigned URL only)
 
 No UI system is inherited — WikiDocs is built from primitives against the design tokens, not on shadcn, MUI, or an internal system.
 
-Two version pins are deliberate traps worth not "upgrading": NestJS 12 and Drizzle 1.0 both look newer and both break things. PostgreSQL 17-not-18 has a knock-on effect — no native `uuidv7()`, so IDs are generated application-side.
+Two version pins are deliberate: NestJS 12 and Drizzle 1.0 both look newer, and neither is a drop-in upgrade. Drizzle 1.0 is still a release candidate; NestJS 12 went stable after planning, so revisiting that pin is a decision to make deliberately, before real code piles up — not an upgrade to take in passing. PostgreSQL 17-not-18 has a knock-on effect — no native `uuidv7()`, so IDs are generated application-side.
 
 ### Source tree
 
 ```
 wikidocs/
-  apps/
-    client/               # Vite + React SPA — no data access
-    api/                  # NestJS
-      src/
-        modules/
-          articles/       # owns Article + Section; exports the security predicates
-          revisions/
-          tags/
-          flags/
-          review/
-          notifications/
-          media/
-        auth/             # JWT verification, JWKS cache, actor context
-        common/
-          guards/         # route-level authorization
-          filters/        # uniform denial shaping
-      drizzle/            # schema + versioned migrations
+  frontend/               # Vite + React SPA — no data access
+  backend/                # NestJS
+    src/
+      modules/
+        articles/         # owns Article + Section; exports the security predicates
+        revisions/
+        tags/
+        flags/
+        review/
+        notifications/
+        media/
+      auth/               # JWT verification, JWKS cache, actor context
+      common/
+        guards/           # route-level authorization
+        filters/          # uniform denial shaping
+    database/             # Docker setup, schema, versioned migrations, connection pool + Drizzle client
   packages/
     contracts/            # shared DTOs and token shape
   tools/

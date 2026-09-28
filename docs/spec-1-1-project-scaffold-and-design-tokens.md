@@ -18,7 +18,7 @@ context:
 
 ## Boundaries & Constraints
 
-**Always:** Match the architecture's source tree exactly — `apps/client`, `apps/api/src/{modules,auth,common/{guards,filters}}`, `apps/api/drizzle`, `packages/contracts`, `tools/dev-auth`. Pin React 19.x, Vite 8.x, NestJS 11.2.x, Drizzle ORM 0.45.x, PostgreSQL 17.x, Node 24.x, esbuild 0.28.x. The API is path-prefixed `/v1`. Errors are shaped centrally in one exception filter with an explicit default branch, never per handler. Logs carry request, actor, and resource identifiers plus outcome — never content. Configuration comes from environment variables; no secret is committed.
+**Always:** Match the architecture's source tree exactly — `frontend`, `backend/src/{modules,auth,common/{guards,filters}}`, `backend/database`, `packages/contracts`, `tools/dev-auth`. Pin React 19.x, Vite 8.x, NestJS 11.2.x, Drizzle ORM 0.45.x, PostgreSQL 17.x, Node 24.x. (esbuild 0.28.x is pinned for v2's Lambda bundle, not added here.) The API is path-prefixed `/v1`. Errors are shaped centrally in one exception filter with an explicit default branch, never per handler. Logs carry request, actor, and resource identifiers plus outcome — never content. Configuration comes from environment variables; no secret is committed.
 
 **Ask First:** Adding any dependency beyond what the pinned stack requires. Introducing a monorepo tool (Turborepo, Nx) rather than plain npm workspaces. Choosing an ORM query style or migration workflow that departs from Drizzle Kit's versioned, committed migrations.
 
@@ -32,7 +32,7 @@ context:
 | API health, database down | Postgres container stopped, then `GET /v1/health` | Non-200 with a generic shaped error; the process stays up | Caught and reshaped by the central filter; no driver text, connection string, or stack in response or logs |
 | Unprefixed route | `GET /health` | `404` | N/A |
 | Unmapped exception | A handler throws an unrecognized error type | Generic shaped error, no internals | The filter's explicit default branch catches it |
-| Client boots | `npm run dev` in `apps/client` | Bare page renders, no console errors | N/A |
+| Client boots | `npm run dev` in `frontend` | Bare page renders, no console errors | N/A |
 
 </frozen-after-approval>
 
@@ -40,28 +40,28 @@ context:
 
 Greenfield — no source files exist. Nothing to reuse; one binding constraint already on disk.
 
-- `.gitignore` -- **read-only, and it constrains this story.** Written for the prescribed layout: ignores `apps/api/dist/`, Vite caches, `pgdata/`, `.env`, and keeps Drizzle schema and migrations tracked. Scaffold paths must match these, not invent new ones.
+- `.gitignore` -- **read-only, and it constrains this story.** Written for the prescribed layout: ignores `backend/dist/`, Vite caches, `pgdata/`, `.env`, and keeps Drizzle schema and migrations tracked. Scaffold paths must match these, not invent new ones.
 - `README.md` -- one line. Extend with prerequisites and run instructions.
 - `docs/epic-1-context.md` -- compiled planning context. See also `DESIGN.md`, the consolidated design record.
 
 ## Tasks & Acceptance
 
 **Execution:**
-- [ ] `package.json` (root) -- npm workspaces over `apps/*` and `packages/*`, plus scripts to run client and API -- plain workspaces, no monorepo tool
-- [ ] `docker-compose.yml` -- PostgreSQL 17 with a named volume under `pgdata/` -- major version pinned to the eventual managed target
+- [ ] `package.json` (root) -- npm workspaces over `backend`, `frontend` and `packages/*`, plus scripts to run client and API -- plain workspaces, no monorepo tool
+- [ ] `backend/database/docker-compose.yml` -- PostgreSQL 17, its data in a Docker-managed volume, and its port bound to this machine only -- major version pinned to the eventual managed target
 - [ ] `.env.example` -- document `DATABASE_URL` and the API port -- the real `.env` stays untracked
-- [ ] `apps/api/{package.json,tsconfig.json,nest-cli.json}` -- NestJS 11.2.x, esbuild 0.28.x -- pinned stack
-- [ ] `apps/api/src/main.ts` -- bootstrap with the global `/v1` prefix and the exception filter registered -- both conventions bind from the first request
-- [ ] `apps/api/src/app.module.ts` -- root module importing config, database, and health -- module boundaries from the start
-- [ ] `apps/api/src/common/filters/all-exceptions.filter.ts` -- central error shaping with an explicit default branch -- covers the two error rows in the matrix
-- [ ] `apps/api/src/db/` -- database module exposing a Drizzle client, pool size from config -- one place owns the connection
-- [ ] `apps/api/drizzle/schema.ts` + `apps/api/drizzle.config.ts` -- Drizzle 0.45.x against `DATABASE_URL`, schema empty of tables -- tooling ready; Story 1.2 adds the first table
-- [ ] `apps/api/src/modules/health/` -- controller and service for `GET /v1/health`, checking database connectivity -- proves client → API → database
-- [ ] `apps/api/src/{modules,auth,common/guards}/.gitkeep` -- create the prescribed empty directories -- the tree exists before anything fills it
+- [ ] `backend/{package.json,tsconfig.json,nest-cli.json}` -- NestJS 11.2.x -- pinned stack. esbuild is **not** added here: it has no job until v2's Lambda bundle, and as a build tool it would break Nest's dependency injection (no decorator metadata)
+- [ ] `backend/src/main.ts` -- bootstrap with the global `/v1` prefix and the exception filter registered -- both conventions bind from the first request
+- [ ] `backend/src/app.module.ts` -- root module importing config, database, and health -- module boundaries from the start
+- [ ] `backend/src/common/filters/all-exceptions.filter.ts` -- central error shaping with an explicit default branch -- covers the two error rows in the matrix
+- [ ] `backend/database/database.module.ts` -- database module exposing a Drizzle client, pool size from config -- one place owns the connection
+- [ ] `backend/database/schema.ts` + `backend/database/drizzle.config.ts` -- Drizzle 0.45.x against `DATABASE_URL`, schema empty of tables -- tooling ready; Story 1.2 adds the first table
+- [ ] `backend/src/modules/health/` -- controller and service for `GET /v1/health`, checking database connectivity -- proves client → API → database
+- [ ] `backend/src/{modules,auth,common/guards}/.gitkeep` -- create the prescribed empty directories -- the tree exists before anything fills it
 - [ ] `packages/contracts/` -- workspace package exporting the health response type -- shared DTOs live here from the first shared type
 - [ ] `tools/dev-auth/README.md` -- placeholder noting this is a next-release artifact -- completes the tree without implying it works
-- [ ] `apps/client/{package.json,vite.config.ts,tsconfig.json,index.html}` + `src/{main.tsx,App.tsx}` -- bare Vite 8.x + React 19.x rendering a plain page -- proves the client builds; styling is the deferred half
-- [ ] `apps/api/test/health.e2e-spec.ts` -- cover every I/O matrix row: healthy, database down, unprefixed 404, unmapped exception -- the matrix needs a test
+- [ ] `frontend/{package.json,vite.config.ts,tsconfig.json,index.html}` + `src/{main.tsx,App.tsx}` -- bare Vite 8.x + React 19.x rendering a plain page -- proves the client builds; styling is the deferred half
+- [ ] `backend/test/health.e2e-spec.ts` -- cover every I/O matrix row: healthy, database down, unprefixed 404, unmapped exception -- the matrix needs a test
 - [ ] `README.md` -- prerequisites, install, database up, migrate, run both apps -- a second person can start the project
 
 **Acceptance Criteria:**
@@ -80,9 +80,9 @@ Greenfield — no source files exist. Nothing to reuse; one binding constraint a
 ## Verification
 
 **Commands:**
-- `docker compose up -d` -- expected: PostgreSQL 17 healthy
+- `npm run db:up` -- expected: PostgreSQL 17 healthy
 - `npm install` (root) -- expected: workspaces resolve, no peer-dependency errors
-- `npm run build --workspace apps/api && npm run build --workspace apps/client` -- expected: both compile clean
-- `npm test --workspace apps/api` -- expected: all health tests pass, including database-down and unmapped-exception cases
+- `npm run build --workspace backend && npm run build --workspace frontend` -- expected: both compile clean
+- `npm test --workspace backend` -- expected: all health tests pass, including database-down and unmapped-exception cases
 - `curl -s -o /dev/null -w '%{http_code}' localhost:3000/v1/health` -- expected: `200`; the same against `/health` -- expected: `404`
-- `docker compose stop && curl -s localhost:3000/v1/health` -- expected: non-200, generic body, API process still running
+- `npm run db:stop && curl -s localhost:3000/v1/health` -- expected: non-200, generic body, API process still running

@@ -1,0 +1,22 @@
+{
+  "name": "wikidocs",
+  "private": true,
+  "engines": {
+    "node": ">=24"
+  },
+  "workspaces": [
+    "backend",
+    "frontend",
+    "packages/*"
+  ],
+  "scripts": {
+    "db:up": "npm run db:up -w backend",
+    "db:stop": "npm run db:stop -w backend",
+    "db:migrate": "npm run db:migrate -w backend",
+    "dev:backend": "npm run dev -w backend",
+    "dev:frontend": "npm run dev -w frontend",
+    "build": "npm run build -w backend && npm run build -w frontend",
+    "test": "npm test -w backend",
+    "db:generate": "npm run db:generate -w backend"
+  }
+}

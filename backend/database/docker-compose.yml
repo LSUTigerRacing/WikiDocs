@@ -1,0 +1,29 @@
+# Fixed project name, so the container is wikidocs-db-1 wherever this file lives.
+name: wikidocs
+
+services:
+  db:
+    # Major version pinned to the production target: RDS offers PostgreSQL 18
+    # only on large instance classes, and WikiDocs runs on a burstable one.
+    image: postgres:17-alpine
+    environment:
+      # Throwaway credentials for a local-only container — not a secret, which is
+      # exactly why the port below is bound to this machine only.
+      POSTGRES_USER: wikidocs
+      POSTGRES_PASSWORD: wikidocs
+      POSTGRES_DB: wikidocs
+    ports:
+      # 127.0.0.1, not all interfaces: otherwise anyone on the same Wi-Fi could log in.
+      - "127.0.0.1:5432:5432"
+    volumes:
+      # A Docker-managed volume, not a folder in the repo. A folder here would sit inside
+      # the tree TypeScript and Jest scan, which Postgres owns as a different user on Linux.
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U wikidocs -d wikidocs"]
+      interval: 2s
+      timeout: 3s
+      retries: 15
+
+volumes:
+  pgdata:

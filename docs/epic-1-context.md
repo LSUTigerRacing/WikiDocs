@@ -36,7 +36,7 @@ Stand up a wiki a person can actually use to read documentation: create a bare A
 
 **Shape.** A layered modular monolith behind an API, with a static SPA client. One service, internally split into modules that own their entities, each layered controller → service → repository. The client holds no data access of its own and never reaches the database directly.
 
-**Stack, pinned.** React 19.x, Vite 8.x, NestJS 11.2.x (not 12 — still alpha), Drizzle ORM 0.45.x (not the 1.0 release candidate), PostgreSQL 17.x, Node.js 24.x, esbuild 0.28.x, and TipTap or equivalent for the editor that arrives in Epic 2.
+**Stack, pinned.** React 19.x, Vite 8.x, NestJS 11.2.x (not 12 — 12 has since gone stable — whether to move before real code piles up is an open decision), Drizzle ORM 0.45.x (not the 1.0 release candidate), PostgreSQL 17.x, Node.js 24.x, esbuild 0.28.x for v2's Lambda bundle only (never the build tool), and TipTap or equivalent for the editor that arrives in Epic 2.
 
 **Development is entirely local this release.** PostgreSQL runs in Docker with its major version pinned to match the eventual managed target. There is no cloud deployment, no infrastructure-as-code, and no preview environment in scope — all of that arrives with the auth service in the next release.
 
